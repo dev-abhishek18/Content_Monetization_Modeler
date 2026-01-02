@@ -4,43 +4,33 @@ import numpy as np
 import pickle
 import os
 
-# ===============================
 # BASE DIRECTORY (VERY IMPORTANT)
-# ===============================
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 MODEL_PATH = os.path.join(BASE_DIR, "models", "best_model.pkl")
 RAW_DATA_PATH = os.path.join(BASE_DIR, "data", "youtube_ad_revenue_dataset.csv")
 
-# ===============================
 # LOAD RAW DATA (for dropdowns)
-# ===============================
 df_raw = pd.read_csv(RAW_DATA_PATH)
 
 for col in ["video_id", "date"]:
     if col in df_raw.columns:
         df_raw.drop(columns=[col], inplace=True)
 
-# ===============================
 # LOAD MODEL
-# ===============================
 with open(MODEL_PATH, "rb") as f:
     model = pickle.load(f)
 
 expected_features = list(model.feature_names_in_)
 
-# ===============================
 # STREAMLIT PAGE CONFIG
-# ===============================
 st.set_page_config(
     page_title="YouTube Monetization Modeler",
     page_icon="📺",
     layout="wide"
 )
 
-# ===============================
 # HEADER
-# ===============================
 st.markdown("""
 <div style='padding:25px; border-radius:15px;
      background: linear-gradient(90deg, #4f46e5, #3b82f6);
@@ -52,9 +42,7 @@ st.markdown("""
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# ===============================
 # SIDEBAR INPUTS
-# ===============================
 st.sidebar.header("📌 Enter Video Details")
 
 views = st.sidebar.number_input("Views", 0, value=10000)
@@ -68,9 +56,7 @@ category = st.sidebar.selectbox("Category", df_raw["category"].unique())
 device = st.sidebar.selectbox("Device", df_raw["device"].unique())
 country = st.sidebar.selectbox("Country", df_raw["country"].unique())
 
-# ===============================
 # FEATURE ENGINEERING
-# ===============================
 engagement_rate = (likes + comments) / (views + 1)
 revenue_per_view = 0
 log_views = np.log1p(views)
@@ -92,9 +78,7 @@ input_data = {
 
 df_input = pd.DataFrame([input_data])
 
-# ===============================
 # ENCODING
-# ===============================
 df_encoded = pd.get_dummies(df_input)
 
 for col in expected_features:
@@ -103,9 +87,7 @@ for col in expected_features:
 
 df_encoded = df_encoded[expected_features]
 
-# ===============================
 # PREDICTION
-# ===============================
 st.markdown("## 🔮 Revenue Prediction")
 
 if st.button("Predict Revenue"):
@@ -114,15 +96,11 @@ if st.button("Predict Revenue"):
 
     st.success(f"💰 Estimated Revenue: ${prediction_usd:,.2f} USD | ₹{prediction_inr:,.2f} INR")
 
-# ===============================
 # INPUT SUMMARY
-# ===============================
 st.markdown("### 📋 Input Summary")
 st.dataframe(df_input)
 
-# ===============================
 # DATA INSIGHTS
-# ===============================
 st.markdown("---")
 st.markdown("## 📊 Dataset Insights")
 
@@ -136,9 +114,7 @@ with col2:
     st.subheader("🎭 Top Categories by Avg Revenue")
     st.bar_chart(df_raw.groupby("category")["ad_revenue_usd"].mean().sort_values(ascending=False).head(5))
 
-# ===============================
 # FOOTER
-# ===============================
 st.markdown("""
 <hr>
 <center>
